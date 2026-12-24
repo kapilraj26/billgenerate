@@ -14,7 +14,7 @@ Fresh Flask website built from the `billgenerate` codebase, using **Aiven MySQL*
 ## Aiven MySQL setup
 
 1. Open Aiven Console -> your MySQL service -> **Connection information**.
-2. Copy `host`, `port`, `user` (`avnadmin`), `password`, and database name (`defaultdb` or your new database).
+2. Select the **MySQL** tab (NOT the **MySQLx** tab) and copy `host`, `port`, `user` (`avnadmin`), `password`, and database name (`defaultdb` or your new database). The MySQLx port will fail with `Protocol mismatch`.
 3. Create a `.env` file in this folder (copy from `.env.example`):
 
 ```env
