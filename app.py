@@ -39,6 +39,23 @@ Title_name = "ஸ்ரீ கருப்பையா துணை"
 SHOP_NAME = "G.மனோகரன்"
 SHOP_PHONE = "9094415150"
 
+# Old Render deployment has stale Aiven DB settings; send its links to the
+# working primary site so shared invoice URLs keep opening.
+PRIMARY_SITE_URL = os.getenv(
+    "PRIMARY_SITE_URL", "https://billgenerate-waf5.vercel.app"
+).rstrip("/")
+LEGACY_HOSTS = {"billgenerate-a5y4.onrender.com"}
+
+
+@app.before_request
+def redirect_legacy_hosts():
+    host = (request.host or "").split(":")[0].lower()
+    if host not in LEGACY_HOSTS or not PRIMARY_SITE_URL:
+        return None
+    path = request.full_path.rstrip("?")
+    code = 301 if request.method in ("GET", "HEAD") else 302
+    return redirect(PRIMARY_SITE_URL + path, code=code)
+
 
 # =========================================================
 # TEMPLATE HELPERS
