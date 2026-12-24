@@ -79,56 +79,105 @@
 </div>
 
 <div class="invoice-actions no-print">
-    <button type="button" class="btn primary" onclick="shareInvoice()">📤 Share Invoice</button>
+    <button type="button" class="btn primary" id="shareBtn" onclick="shareInvoice()">📤 Share Invoice</button>
     <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
     <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
     <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
 </div>
+<p id="shareHint" class="share-hint no-print" hidden></p>
 {% endblock %}
 
 {% block scripts %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="{{ url_for('static', filename='html2canvas.min.js') }}"></script>
 <script>
+const SHARE_FILE_NAME = "invoice-{{ bill.bill_no }}.png";
+let invoiceShareFile = null;
+let invoiceSharePromise = null;
+
+function buildInvoiceImage() {
+    if (invoiceShareFile) {
+        return Promise.resolve(invoiceShareFile);
+    }
+    if (!invoiceSharePromise) {
+        invoiceSharePromise = (async function () {
+            const invoice = document.getElementById("invoice");
+            const canvas = await html2canvas(invoice, {
+                scale: 2,
+                backgroundColor: "#ffffff",
+                useCORS: true
+            });
+            const blob = await new Promise(function (resolve, reject) {
+                canvas.toBlob(function (b) {
+                    if (b && b.size > 0) {
+                        resolve(b);
+                    } else {
+                        reject(new Error("Empty image"));
+                    }
+                }, "image/png");
+            });
+            invoiceShareFile = new File([blob], SHARE_FILE_NAME, {
+                type: "image/png",
+                lastModified: Date.now()
+            });
+            return invoiceShareFile;
+        })().catch(function (error) {
+            invoiceSharePromise = null;
+            throw error;
+        });
+    }
+    return invoiceSharePromise;
+}
+
+function downloadInvoiceImage(file) {
+    const link = document.createElement("a");
+    const imageURL = URL.createObjectURL(file);
+    link.href = imageURL;
+    link.download = SHARE_FILE_NAME;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(imageURL); }, 3000);
+}
+
+function showShareFallback(message) {
+    const hint = document.getElementById("shareHint");
+    if (!hint) return;
+    hint.textContent = message;
+    hint.hidden = false;
+}
+
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        buildInvoiceImage().catch(function (error) {
+            console.error("Invoice image preload failed:", error);
+        });
+    }, 400);
+});
+
 async function shareInvoice() {
-    const invoice = document.getElementById("invoice");
+    const isFirefoxAndroid = /Android/i.test(navigator.userAgent) && /Firefox/i.test(navigator.userAgent);
 
     try {
-        const canvas = await html2canvas(invoice, {
-            scale: 2,
-            backgroundColor: "#ffffff"
-        });
+        const file = await buildInvoiceImage();
+        const shareData = { files: [file] };
 
-        canvas.toBlob(async function (blob) {
-            if (!blob) {
-                alert("Unable to create invoice image.");
+        if (!isFirefoxAndroid && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+            try {
+                await navigator.share(shareData);
                 return;
-            }
-
-            const file = new File([blob], "invoice-{{ bill.bill_no }}.png", { type: "image/png" });
-
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        title: "Invoice {{ bill.bill_no }}",
-                        files: [file]
-                    });
-                } catch (error) {
-                    if (error.name !== "AbortError") {
-                        alert("Sharing failed. Please try again.");
-                    }
+            } catch (error) {
+                if (error && error.name === "AbortError") {
+                    return;
                 }
-            } else {
-                const link = document.createElement("a");
-                const imageURL = URL.createObjectURL(blob);
-                link.href = imageURL;
-                link.download = "invoice-{{ bill.bill_no }}.png";
-                link.click();
-                URL.revokeObjectURL(imageURL);
+                console.error("Share failed:", error);
             }
-        }, "image/png");
+        }
+
+        downloadInvoiceImage(file);
+        showShareFallback("Image downloaded. WhatsApp-ல attach பண்ணுங்க (அல்லது Chrome browser-ல Share Invoice use பண்ணுங்க).");
     } catch (error) {
         console.error(error);
-        alert("Unable to generate invoice image.");
+        alert("Unable to create invoice image. Please refresh and try again.");
     }
 }
 </script>

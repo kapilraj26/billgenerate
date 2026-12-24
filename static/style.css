@@ -279,6 +279,18 @@ select:focus {
 
 .btn.small { padding: 6px 11px; font-size: 13px; }
 
+.share-hint {
+    margin: 12px auto 0;
+    max-width: 760px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--amber);
+    background: #fff7e6;
+    border: 1px solid #f4d9a8;
+    border-radius: 9px;
+    padding: 9px 12px;
+}
+
 .section-head {
     display: flex;
     align-items: center;
