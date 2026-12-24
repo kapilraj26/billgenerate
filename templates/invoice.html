@@ -84,222 +84,32 @@
     <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
     <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
 </div>
-<p id="shareHint" class="share-hint no-print" hidden></p>
-
-<div id="shareModal" class="share-modal no-print" hidden>
-    <div class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-        <div class="share-dialog-head">
-            <h3 id="shareTitle">Share Invoice</h3>
-            <button type="button" class="share-close" onclick="closeShareModal()" aria-label="Close">✕</button>
-        </div>
-
-        <p class="share-instruction" id="shareInstruction">
-            Image-ஐ <strong>press &amp; hold</strong> பண்ணி <strong>Share image</strong> →
-            <strong>WhatsApp</strong> select பண்ணுங்க. Image மட்டும் தான் share ஆகும் ✅
-        </p>
-
-        <div class="share-preview-wrap">
-            <img id="sharePreview" class="share-preview" alt="Invoice {{ bill.bill_no }} image">
-        </div>
-
-        <div class="share-modal-actions">
-            <button type="button" class="btn primary" id="shareSaveBtn" onclick="downloadCurrentInvoiceImage()">⬇ Save Image</button>
-            <button type="button" class="btn secondary" id="shareCopyBtn" onclick="copyCurrentInvoiceImage()">📋 Copy Image</button>
-            <button type="button" class="btn ghost" onclick="closeShareModal()">Close</button>
-        </div>
-
-        <p class="share-small-hint" id="shareSmallHint">
-            Save ஆன image-ஐ Gallery-ல இருந்தும் WhatsApp-க்கு share பண்ணலாம்.
-        </p>
-    </div>
-</div>
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='html2canvas.min.js') }}"></script>
 <script>
-const SHARE_FILE_NAME = "invoice-{{ bill.bill_no }}.png";
-let invoiceShareFile = null;
-let invoiceSharePromise = null;
-let invoiceSharePreviewUrl = null;
+const SHARE_LINES = [
+    {{ (shop_tamil ~ " - " ~ shop_name)|tojson }},
+    {{ ("Bill No: " ~ bill.bill_no)|tojson }},
+    {{ ("Date: " ~ bill.bill_date)|tojson }},
+    {{ ("Customer: " ~ bill.customer)|tojson }},
+    {{ ("Grand Total: Rs. " ~ (bill.grand_total|money))|tojson }},
+    {{ ("Previous Balance: Rs. " ~ (bill.pending|money))|tojson }},
+    {{ ("Net Bill: Rs. " ~ (bill.net_bill|money))|tojson }},
+    {{ ("Received: Rs. " ~ (bill.received|money))|tojson }},
+    {{ ("Balance: Rs. " ~ (bill.balance|money))|tojson }},
+    {{ "View Invoice: __INVOICE_URL__"|tojson }},
+    {{ ("Phone: " ~ shop_phone)|tojson }}
+];
 
-function isIOSDevice() {
-    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
+function shareInvoice() {
+    const text = SHARE_LINES.join("\n").replace("__INVOICE_URL__", window.location.href);
+    const whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(text);
 
-function buildInvoiceImage() {
-    if (invoiceShareFile) {
-        return Promise.resolve(invoiceShareFile);
-    }
-    if (!invoiceSharePromise) {
-        invoiceSharePromise = (async function () {
-            const invoice = document.getElementById("invoice");
-            const canvas = await html2canvas(invoice, {
-                scale: 2,
-                backgroundColor: "#ffffff",
-                useCORS: true
-            });
-            const blob = await new Promise(function (resolve, reject) {
-                canvas.toBlob(function (b) {
-                    if (b && b.size > 0) {
-                        resolve(b);
-                    } else {
-                        reject(new Error("Empty image"));
-                    }
-                }, "image/png");
-            });
-            invoiceShareFile = new File([blob], SHARE_FILE_NAME, {
-                type: "image/png",
-                lastModified: Date.now()
-            });
-            return invoiceShareFile;
-        })().catch(function (error) {
-            invoiceSharePromise = null;
-            throw error;
-        });
-    }
-    return invoiceSharePromise;
-}
-
-function downloadInvoiceImage(file) {
-    const link = document.createElement("a");
-    const imageURL = URL.createObjectURL(file);
-    link.href = imageURL;
-    link.download = SHARE_FILE_NAME;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () { URL.revokeObjectURL(imageURL); }, 3000);
-}
-
-function showShareHint(message) {
-    const hint = document.getElementById("shareHint");
-    if (!hint) return;
-    hint.textContent = message;
-    hint.hidden = false;
-}
-
-function showSmallHint(message) {
-    const hint = document.getElementById("shareSmallHint");
-    if (!hint) return;
-    hint.textContent = message;
-    hint.hidden = false;
-}
-
-function openShareModal(file) {
-    const modal = document.getElementById("shareModal");
-    const preview = document.getElementById("sharePreview");
-    const instruction = document.getElementById("shareInstruction");
-    if (!modal || !preview) return;
-
-    if (invoiceSharePreviewUrl) {
-        URL.revokeObjectURL(invoiceSharePreviewUrl);
-    }
-    invoiceSharePreviewUrl = URL.createObjectURL(file);
-    preview.src = invoiceSharePreviewUrl;
-
-    if (instruction) {
-        if (/Android/i.test(navigator.userAgent)) {
-            instruction.innerHTML = 'Image-ஐ <strong>press &amp; hold</strong> பண்ணி <strong>Share image</strong> → <strong>WhatsApp</strong> select பண்ணுங்க. Image மட்டும் தான் share ஆகும் ✅';
-        } else {
-            instruction.innerHTML = 'Image-ஐ right-click / press &amp; hold பண்ணி <strong>Save image</strong> or <strong>Share</strong> select பண்ணுங்க.';
-        }
-    }
-
-    modal.hidden = false;
-    document.body.classList.add("share-modal-open");
-}
-
-function closeShareModal() {
-    const modal = document.getElementById("shareModal");
-    if (!modal) return;
-    modal.hidden = true;
-    document.body.classList.remove("share-modal-open");
-}
-
-function downloadCurrentInvoiceImage() {
-    if (invoiceShareFile) {
-        downloadInvoiceImage(invoiceShareFile);
-        showSmallHint("Image downloaded. Gallery / Files-ல இருந்து WhatsApp-க்கு share பண்ணலாம்.");
-    }
-}
-
-async function copyCurrentInvoiceImage() {
-    if (!invoiceShareFile) return;
-    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) {
-        showSmallHint("Copy support இல்ல. Save Image button use பண்ணுங்க.");
-        return;
-    }
-    try {
-        await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": invoiceShareFile })
-        ]);
-        showSmallHint("Image copied ✅ இப்போ WhatsApp chat open பண்ணி message box-ல paste பண்ணுங்க.");
-    } catch (error) {
-        console.error("Copy image failed:", error);
-        showSmallHint("Copy ஆகல. Save Image button use பண்ணுங்க.");
-    }
-}
-
-document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-        closeShareModal();
-    }
-});
-
-window.addEventListener("load", function () {
-    const modal = document.getElementById("shareModal");
-    if (modal) {
-        modal.addEventListener("click", function (event) {
-            if (event.target === modal) {
-                closeShareModal();
-            }
-        });
-    }
-    setTimeout(function () {
-        buildInvoiceImage().catch(function (error) {
-            console.error("Invoice image preload failed:", error);
-        });
-    }, 400);
-});
-
-async function shareInvoice() {
-    const shareBtn = document.getElementById("shareBtn");
-
-    try {
-        if (shareBtn) {
-            shareBtn.disabled = true;
-            shareBtn.textContent = "⏳ Preparing...";
-        }
-
-        const file = await buildInvoiceImage();
-
-        // iOS Safari shares image files reliably through the native share sheet.
-        // Android browsers pass files to WhatsApp incorrectly on many devices,
-        // causing "Can't send empty message", so show the image + native
-        // long-press share / save / copy options instead.
-        if (isIOSDevice() && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-                await navigator.share({ files: [file] });
-                return;
-            } catch (error) {
-                if (error && error.name === "AbortError") {
-                    return;
-                }
-                console.error("Share failed:", error);
-            }
-        }
-
-        openShareModal(file);
-    } catch (error) {
-        console.error(error);
-        alert("Unable to create invoice image. Please refresh and try again.");
-    } finally {
-        if (shareBtn) {
-            shareBtn.disabled = false;
-            shareBtn.textContent = "📤 Share Invoice";
-        }
+    // Open WhatsApp directly with bill details + invoice link (no image).
+    const opened = window.open(whatsappUrl, "_blank");
+    if (!opened) {
+        window.location.href = whatsappUrl;
     }
 }
 </script>
