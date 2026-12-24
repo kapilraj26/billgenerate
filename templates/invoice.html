@@ -3,15 +3,6 @@
 {% block title %}Invoice {{ bill.bill_no }}{% endblock %}
 
 {% block content %}
-<div class="invoice-actions no-print">
-    <button type="button" class="btn primary" onclick="window.print()">🖨 Print</button>
-    <button type="button" class="btn secondary" onclick="shareInvoice()">📤 Share Invoice</button>
-    <a class="btn secondary" href="{{ url_for('bill_pdf', bill_no=bill.bill_no) }}">⬇ Download PDF</a>
-    <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
-    <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
-    <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
-</div>
-
 <div class="invoice" id="invoice">
     <div class="invoice-header">
         <div class="inv-title">{{ shop_tamil }}</div>
@@ -86,6 +77,15 @@
 
     <div class="thank-you">நன்றி / Thank You · Visit Again</div>
 </div>
+
+<div class="invoice-actions no-print">
+    <button type="button" class="btn primary" onclick="shareInvoice()">📤 Share Invoice</button>
+    <button type="button" class="btn secondary" onclick="shareWhatsApp()">🟢 WhatsApp Share</button>
+    <a class="btn secondary" href="{{ url_for('bill_pdf', bill_no=bill.bill_no) }}">⬇ Download PDF</a>
+    <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
+    <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -128,6 +128,24 @@ async function shareInvoice() {
         console.error(error);
         alert("Unable to generate invoice image.");
     }
+}
+
+function shareWhatsApp() {
+    const lines = [
+        "{{ shop_tamil }} - {{ shop_name }}",
+        "Bill No: {{ bill.bill_no }}",
+        "Date: {{ bill.bill_date }}",
+        "Customer: {{ bill.customer }}",
+        "Grand Total: Rs. {{ bill.grand_total|money }}",
+        "Previous Balance: Rs. {{ bill.pending|money }}",
+        "Net Bill: Rs. {{ bill.net_bill|money }}",
+        "Received: Rs. {{ bill.received|money }}",
+        "Balance: Rs. {{ bill.balance|money }}",
+        "View Invoice: {{ request.url }}",
+        "Phone: {{ shop_phone }}"
+    ];
+    const text = encodeURIComponent(lines.join("\n"));
+    window.open("https://wa.me/?text=" + text, "_blank");
 }
 </script>
 {% endblock %}

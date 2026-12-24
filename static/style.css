@@ -451,7 +451,9 @@ select:focus {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 18px;
+    justify-content: center;
+    margin-top: 20px;
+    margin-bottom: 0;
 }
 
 .invoice {
