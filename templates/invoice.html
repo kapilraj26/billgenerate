@@ -1,300 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ஸ்ரீ கருப்பையா துணை - Invoice</title>
+{% extends "base.html" %}
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+{% block title %}Invoice {{ bill.bill_no }}{% endblock %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 16px;
-            background: #f2f2f2;
-            font-family: Arial, sans-serif;
-        }
-
-        /* INVOICE */
-
-        .invoice {
-            width: 100%;
-            max-width: 840px;
-            margin: auto;
-            padding: 34px;
-            background: white;
-            border: 1px solid #333;
-        }
-
-        /* ALL INVOICE TEXT - 17PX */
-
-        .invoice,
-        .invoice * {
-            font-size: 17px !important;
-        }
-
-        /* HEADER */
-
-        .header {
-            text-align: center;
-            border-bottom: 1px solid #999;
-            padding-bottom: 15px;
-        }
-
-        .tamil-title {
-            color: green;
-            font-weight: bold;
-            margin: 0 0 10px;
-        }
-
-        .shop-name {
-            color: green;
-            font-weight: bold;
-            margin: 0 0 10px;
-        }
-
-        .shop-phone {
-            color: black;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 12px;
-        }
-
-        .date-row {
-            display: flex;
-            justify-content: flex-end;
-            color: black;
-            font-weight: bold;
-        }
-
-        /* CUSTOMER DETAILS */
-
-        .customer-details {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin: 18px 0 24px;
-        }
-
-        .customer-name {
-            color: red;
-            font-weight: bold;
-        }
-
-        /* PRODUCT TABLE */
-
-        .product-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .product-table th,
-        .product-table td {
-            border: 1px solid #ccc;
-            padding: 11px 7px;
-            text-align: center;
-        }
-
-        .product-table th {
-            background: #287b36;
-            color: white;
-            font-weight: bold;
-        }
-
-        .product-table .total-row td {
-            background: #f4f4f4;
-            padding: 13px 6px;
-        }
-
-        .total-quantity {
-            text-align: center;
-            color: black;
-            font-weight: bold;
-        }
-
-        .grand-total {
-            text-align: center;
-            color: blue;
-            font-weight: bold;
-        }
-
-        /* SUMMARY TABLE */
-
-        .summary-wrapper {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 18px;
-        }
-
-        .summary-table {
-            width: 52%;
-            border-collapse: collapse;
-        }
-
-        .summary-table td {
-            border: 1px solid #ccc;
-            padding: 11px 8px;
-            text-align: center;
-        }
-
-        .summary-table td:first-child {
-            width: 65%;
-        }
-
-        .previous-balance td {
-            color: red;
-            font-weight: bold;
-        }
-
-        .net-bill td {
-            color: blue;
-            font-weight: normal;
-        }
-
-        .cash-received td {
-            color: green;
-            font-weight: bold;
-        }
-
-        .remaining-balance td {
-            color: red;
-            background: #ffe5e5;
-            font-weight: bold;
-        }
-
-        /* THANK YOU */
-
-        .thank-you {
-            text-align: center;
-            margin-top: 30px;
-            font-weight: bold;
-        }
-
-        /* BUTTONS */
-
-        .buttons {
-            max-width: 840px;
-            margin: 22px auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        button {
-            padding: 12px 19px;
-            border: none;
-            border-radius: 5px;
-            color: white;
-            background: #287b36;
-            font-size: 17px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            opacity: 0.85;
-        }
-
-        /* MOBILE VIEW */
-
-        @media (max-width: 480px) {
-
-            body {
-                padding: 8px;
-            }
-
-            .invoice {
-                padding: 12px;
-            }
-
-            .invoice,
-            .invoice * {
-                font-size: 17px !important;
-            }
-
-            .customer-details {
-                gap: 5px;
-            }
-
-            .product-table th,
-            .product-table td,
-            .summary-table td {
-                padding: 7px 4px;
-            }
-
-            .summary-table {
-                width: 75%;
-            }
-        }
-
-        /* PRINT */
-
-        @media print {
-
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .invoice {
-                border: 1px solid #333;
-            }
-
-            .buttons {
-                display: none;
-            }
-        }
-    </style>
-</head>
-
-<body>
+{% block content %}
+<div class="invoice-actions no-print">
+    <button type="button" class="btn primary" onclick="window.print()">🖨 Print</button>
+    <button type="button" class="btn secondary" onclick="shareInvoice()">📤 Share Invoice</button>
+    <a class="btn secondary" href="{{ url_for('bill_pdf', bill_no=bill.bill_no) }}">⬇ Download PDF</a>
+    <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
+    <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
+</div>
 
 <div class="invoice" id="invoice">
-
-    <!-- SHOP HEADER -->
-
-    <div class="header">
-
-        <div class="tamil-title">
-            ஸ்ரீ கருப்பையா துணை
-        </div>
-
-        <div class="shop-name">
-            G.மனோகரன்
-        </div>
-
-        <div class="shop-phone">
-            9094415150
-        </div>
-
-        <div class="date-row">
-            <span>
-                <strong>Date :</strong> {{ today }}
-            </span>
-        </div>
-
+    <div class="invoice-header">
+        <div class="inv-title">{{ shop_tamil }}</div>
+        <div class="inv-shop">{{ shop_name }}</div>
+        <div class="inv-phone">{{ shop_phone }}</div>
     </div>
 
-    <!-- CUSTOMER DETAILS -->
+    <div class="invoice-meta">
+        <div>
+            <strong>Date :</strong> {{ bill.bill_date }}
+        </div>
+        <div>
+            <strong>Bill No. :</strong> {{ bill.bill_no }}
+        </div>
+    </div>
 
-    <div class="customer-details">
-
-        <span>
+    <div class="invoice-customer">
+        <div>
             <strong>Customer :</strong>
-            <span class="customer-name">{{ customer }}</span>
-        </span>
-
+            <span class="customer-name">{{ bill.customer }}</span>
+        </div>
+        {% if bill.phone %}
+        <div><strong>Phone :</strong> {{ bill.phone }}</div>
+        {% endif %}
     </div>
-
-    <!-- PRODUCT TABLE -->
 
     <table class="product-table">
-
         <thead>
             <tr>
                 <th>Product</th>
@@ -303,165 +47,87 @@
                 <th>Amount</th>
             </tr>
         </thead>
-
         <tbody>
-
-            {% for item in items %}
+            {% for item in bill["items"] %}
             <tr>
-                <td>{{ item.product }}</td>
-                <td>{{ item.qty }}</td>
-                <td>₹{{ item.rate }}</td>
-                <td>₹{{ item.amount }}</td>
+                <td class="left">{{ item.product }}</td>
+                <td>{{ item.qty|money }}</td>
+                <td>₹ {{ item.rate|money }}</td>
+                <td>₹ {{ item.amount|money }}</td>
             </tr>
             {% endfor %}
-
             <tr class="total-row">
-
-                <td colspan="2" class="total-quantity">
-                    Total Quantity : {{ total_qty }}
-                </td>
-
-                <td colspan="2" class="grand-total">
-                    Grand Total : ₹{{ grand_total }}
-                </td>
-
+                <td colspan="2" class="total-quantity">Total Quantity : {{ bill.total_qty|money }}</td>
+                <td colspan="2" class="grand-total">Grand Total : ₹ {{ bill.grand_total|money }}</td>
             </tr>
-
         </tbody>
-
     </table>
 
-    <!-- BILL SUMMARY -->
-
     <div class="summary-wrapper">
-
         <table class="summary-table">
-
             <tr class="previous-balance">
                 <td>Previous Balance</td>
-                <td>₹ {{ pending }}</td>
+                <td>₹ {{ bill.pending|money }}</td>
             </tr>
-
             <tr class="net-bill">
                 <td>Net Bill Amount</td>
-                <td>₹ {{ net_bill }}</td>
+                <td>₹ {{ bill.net_bill|money }}</td>
             </tr>
-
             <tr class="cash-received">
                 <td>Cash Received</td>
-                <td>₹ {{ received }}</td>
+                <td>₹ {{ bill.received|money }}</td>
             </tr>
-
             <tr class="remaining-balance">
                 <td>Remaining Balance</td>
-                <td>₹ {{ balance }}</td>
+                <td>₹ {{ bill.balance|money }}</td>
             </tr>
-
         </table>
-
     </div>
 
-    <!-- THANK YOU -->
-
-    <div class="thank-you">
-        Thank You Visit Again
-    </div>
-
+    <div class="thank-you">நன்றி / Thank You · Visit Again</div>
 </div>
+{% endblock %}
 
-<!-- ACTION BUTTONS -->
-
-<div class="buttons">
-
-    <button onclick="shareInvoice()">
-        📤 Share Invoice
-    </button>
-
-    <button onclick="location.href='/history'">
-        Bill History
-    </button>
-
-    <button onclick="location.href='/dashboard'">
-        Dashboard
-    </button>
-
-    <button onclick="location.href='/'">
-        New Bill
-    </button>
-
-</div>
-
-<!-- SHARE INVOICE -->
-
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 async function shareInvoice() {
-
     const invoice = document.getElementById("invoice");
-
     try {
-
         const canvas = await html2canvas(invoice, {
             scale: 2,
             backgroundColor: "#ffffff"
         });
 
-        canvas.toBlob(async function(blob) {
-
+        canvas.toBlob(async function (blob) {
             if (!blob) {
                 alert("Unable to create invoice image.");
                 return;
             }
 
-            const file = new File(
-                [blob],
-                "invoice.png",
-                { type: "image/png" }
-            );
+            const file = new File([blob], "invoice-{{ bill.bill_no }}.png", { type: "image/png" });
 
-            if (
-                navigator.share &&
-                navigator.canShare &&
-                navigator.canShare({ files: [file] })
-            ) {
-
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
-
-                    await navigator.share({
-                        title: "Invoice",
-                        files: [file]
-                    });
-
+                    await navigator.share({ title: "Invoice {{ bill.bill_no }}", files: [file] });
                 } catch (error) {
-
                     if (error.name !== "AbortError") {
                         alert("Sharing failed. Please try again.");
                     }
-
                 }
-
             } else {
-
                 const link = document.createElement("a");
                 const imageURL = URL.createObjectURL(blob);
-
                 link.href = imageURL;
-                link.download = "invoice.png";
+                link.download = "invoice-{{ bill.bill_no }}.png";
                 link.click();
-
                 URL.revokeObjectURL(imageURL);
-
             }
-
         }, "image/png");
-
     } catch (error) {
-
         console.error(error);
         alert("Unable to generate invoice image.");
-
     }
 }
 </script>
-
-</body>
-</html>
+{% endblock %}

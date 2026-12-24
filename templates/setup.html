@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Database Setup{% endblock %}
+
+{% block content %}
+<div class="card setup-card">
+    <h1>⚙ Database Setup Needed</h1>
+    <p class="muted">The website is ready, but it could not connect to your Aiven MySQL database.</p>
+
+    <div class="flash error">{{ error }}</div>
+
+    <h2>How to fix</h2>
+    <ol class="setup-steps">
+        <li>Open your <strong>Aiven Console → MySQL service → Connection information</strong>.</li>
+        <li>Copy the <strong>Host</strong>, <strong>Port</strong>, <strong>User</strong> (usually <code>avnadmin</code>), <strong>Password</strong> and <strong>Database name</strong> (usually <code>defaultdb</code>).</li>
+        <li>Create a <code>.env</code> file in the project folder (or add Environment Variables in your hosting panel):
+            <pre>DB_HOST=your-service.aivencloud.com
+DB_PORT=12345
+DB_USER=avnadmin
+DB_PASSWORD=your-password
+DB_NAME=defaultdb
+FLASK_SECRET_KEY=some-random-secret</pre>
+        </li>
+        <li>Restart the app. Tables (<code>customers</code>, <code>bills</code>, <code>bill_items</code>) are created automatically.</li>
+    </ol>
+</div>
+{% endblock %}

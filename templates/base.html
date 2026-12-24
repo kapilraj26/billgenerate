@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Billing{% endblock %} · {{ shop_tamil }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-mark">🌿</span>
+            <span>
+                <strong>{{ shop_tamil }}</strong>
+                <small>{{ shop_name }} · {{ shop_phone }}</small>
+            </span>
+        </a>
+
+        <nav class="nav">
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">New Bill</a>
+            <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' else '' }}">History</a>
+            <a href="{{ url_for('customers') }}" class="{{ 'active' if request.endpoint == 'customers' else '' }}">Customers</a>
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flashes">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <span>{{ shop_tamil }} · {{ shop_name }}</span>
+    <span>© {{ now_year }} Vegetable Credit Billing</span>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

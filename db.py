@@ -1,0 +1,146 @@
+"""Database helpers for the Aiven MySQL backend."""
+
+import os
+from contextlib import contextmanager
+
+import mysql.connector
+
+
+SCHEMA_STATEMENTS = [
+    """
+    CREATE TABLE IF NOT EXISTS customers (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        customer_name VARCHAR(150) NOT NULL,
+        phone VARCHAR(30) NULL,
+        pending_balance DECIMAL(12, 2) NOT NULL DEFAULT 0
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS bills (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        bill_no VARCHAR(40) NOT NULL UNIQUE,
+        customer_id INT NOT NULL,
+        bill_date DATE NOT NULL,
+        total_qty DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        grand_total DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        received DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        balance DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        CONSTRAINT fk_bill_customer FOREIGN KEY (customer_id)
+            REFERENCES customers (id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS bill_items (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        bill_id INT NOT NULL,
+        product VARCHAR(150) NOT NULL,
+        quantity DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        rate DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        amount DECIMAL(12, 2) NOT NULL DEFAULT 0,
+        CONSTRAINT fk_item_bill FOREIGN KEY (bill_id)
+            REFERENCES bills (id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    """,
+]
+
+
+class DatabaseNotConfigured(RuntimeError):
+    """Raised when Aiven connection environment variables are missing."""
+
+
+def db_settings():
+    host = os.getenv("DB_HOST", "").strip()
+    port = os.getenv("DB_PORT", "").strip()
+    user = os.getenv("DB_USER", "avnadmin").strip()
+    password = os.getenv("DB_PASSWORD", "")
+    name = os.getenv("DB_NAME", "defaultdb").strip()
+
+    missing = []
+    if not host:
+        missing.append("DB_HOST")
+    if not port:
+        missing.append("DB_PORT")
+    if not password:
+        missing.append("DB_PASSWORD")
+
+    if missing:
+        raise DatabaseNotConfigured(
+            "Missing Aiven MySQL settings: " + ", ".join(missing)
+        )
+
+    return {
+        "host": host,
+        "port": int(port),
+        "user": user,
+        "password": password,
+        "database": name,
+    }
+
+
+def get_connection():
+    settings = db_settings()
+
+    kwargs = {
+        "host": settings["host"],
+        "port": settings["port"],
+        "user": settings["user"],
+        "password": settings["password"],
+        "database": settings["database"],
+        "charset": "utf8mb4",
+        "autocommit": True,
+        "connection_timeout": 15,
+    }
+
+    ca_path = os.getenv("DB_SSL_CA", "").strip()
+    if ca_path:
+        kwargs["ssl_ca"] = ca_path
+        kwargs["ssl_verify_cert"] = True
+
+    if os.getenv("DB_SSL_DISABLED", "").strip().lower() in ("1", "true", "yes"):
+        kwargs["ssl_disabled"] = True
+
+    return mysql.connector.connect(**kwargs)
+
+
+def ensure_schema(conn):
+    """Create the required tables if the fresh Aiven database is empty."""
+    cursor = conn.cursor()
+    try:
+        for statement in SCHEMA_STATEMENTS:
+            cursor.execute(statement)
+    finally:
+        cursor.close()
+
+
+@contextmanager
+def db_cursor(dictionary=True, create_schema=True):
+    conn = get_connection()
+    try:
+        if create_schema:
+            ensure_schema(conn)
+        cursor = conn.cursor(dictionary=dictionary)
+        try:
+            yield conn, cursor
+        finally:
+            cursor.close()
+    finally:
+        conn.close()
+
+
+@contextmanager
+def db_transaction():
+    conn = get_connection()
+    try:
+        conn.autocommit = False
+        ensure_schema(conn)
+        cursor = conn.cursor(dictionary=True)
+        try:
+            yield conn, cursor
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            cursor.close()
+    finally:
+        conn.close()

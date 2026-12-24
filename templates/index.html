@@ -1,334 +1,286 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}New Bill{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Vegetable Credit Sales Billing System</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-
-<div class="container">
-
-    <h1>Vegetable Credit Sales Billing System</h1>
-
-    <form method="POST">
-
-        <!-- Language -->
-        <div class="row">
-            <div class="input-box">
-
-                <label>Language</label>
-
-                <select id="language" onchange="changeLanguage()">
-                    <option value="en">English</option>
-                    <option value="ta">தமிழ்</option>
-                </select>
-
-            </div>
-        </div>
-
-        <!-- Customer Details -->
-        <div class="row">
-
-            <div class="input-box">
-
-                <label id="lbl_customer">
-                    Customer Name
-                </label>
-
-                <input type="text"
-                       id="customer"
-                       name="customer"
-                       list="customerSuggestions"
-                       placeholder="Enter customer name"
-                       autocomplete="on"
-                       required>
-
-                <datalist id="customerSuggestions"></datalist>
-
-                <small id="customerStatus"></small>
-
-            </div>
-
-        </div>
-
-        <!-- Balance -->
-        <div class="row">
-
-            <div class="input-box">
-
-                <label id="lbl_pending">
-                    Previous Balance
-                </label>
-
-                <input type="number"
-                       id="pending"
-                       name="pending"
-                       value="0"
-                       readonly>
-
-            </div>
-
-            <div class="input-box">
-
-                <label id="lbl_received">
-                    Cash Received
-                </label>
-
-                <input type="number"
-                       name="received"
-                       value="0">
-
-            </div>
-
-        </div>
-
-        <h2 id="lbl_product">Product Details</h2>
-
-        <!-- Product Table -->
-        <table id="items">
-
-            <tr>
-                <th id="th_product">Product</th>
-                <th id="th_qty">Quantity</th>
-                <th id="th_rate">Rate</th>
-                <th id="th_remove">Remove</th>
-            </tr>
-
-            <tr>
-
-                <td>
-                    <input type="text"
-                           name="product[]"
-                           required>
-                </td>
-
-                <td>
-                    <input type="number"
-                           step="0.01"
-                           name="qty[]"
-                           required>
-                </td>
-
-                <td>
-                    <input type="number"
-                           step="0.01"
-                           name="rate[]"
-                           required>
-                </td>
-
-                <td>
-                    <button type="button"
-                            onclick="removeRow(this)">
-                        X
-                    </button>
-                </td>
-
-            </tr>
-
-        </table>
-
-        <br>
-
-        <button type="button" onclick="addRow()">
-            Add Product
-        </button>
-
-        <button type="submit">
-            Generate Bill
-        </button>
-
-    </form>
-
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>New Bill</h1>
+        <p class="muted">உங்கள் வாடிக்கையாளர் பில் உருவாக்கவும்</p>
+    </div>
+    <div class="lang-switch">
+        <button type="button" class="btn ghost small" onclick="setLanguage('en')">English</button>
+        <button type="button" class="btn ghost small" onclick="setLanguage('ta')">தமிழ்</button>
+    </div>
 </div>
 
+<form method="POST" action="{{ url_for('index') }}" id="billForm" class="card">
+    <div class="grid two">
+        <div class="field">
+            <label for="customer" data-i18n="customer">Customer Name</label>
+            <input type="text"
+                   id="customer"
+                   name="customer"
+                   list="customerSuggestions"
+                   placeholder="Enter customer name"
+                   autocomplete="on"
+                   required>
+            <datalist id="customerSuggestions"></datalist>
+            <small id="customerStatus" class="hint"></small>
+        </div>
+
+        <div class="field">
+            <label for="pendingDisplay" data-i18n="pending">Previous Balance</label>
+            <input type="number"
+                   id="pendingDisplay"
+                   value="0.00"
+                   readonly
+                   class="ro-field">
+            <input type="hidden" id="pending" name="pending" value="0">
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2 data-i18n="products">Product Details</h2>
+        <button type="button" class="btn secondary small" onclick="addRow()">+ <span data-i18n="add">Add Product</span></button>
+    </div>
+
+    <div class="table-wrap">
+        <table id="items" class="items-table">
+            <thead>
+                <tr>
+                    <th data-i18n="product">Product</th>
+                    <th data-i18n="qty">Quantity</th>
+                    <th data-i18n="rate">Rate (₹)</th>
+                    <th data-i18n="amount">Amount</th>
+                    <th data-i18n="remove">Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input type="text" name="product[]" placeholder="e.g. Tomato" required></td>
+                    <td><input type="number" step="0.01" min="0" name="qty[]" class="qty" required></td>
+                    <td><input type="number" step="0.01" min="0" name="rate[]" class="rate" required></td>
+                    <td class="amount-cell">0.00</td>
+                    <td><button type="button" class="btn danger small" onclick="removeRow(this)">✕</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary-grid">
+        <div class="field">
+            <label for="received" data-i18n="received">Cash Received</label>
+            <input type="number" step="0.01" min="0" id="received" name="received" value="0">
+        </div>
+
+        <div class="totals">
+            <div class="total-line">
+                <span>Items Total</span>
+                <span>₹ <b id="grandTotal">0.00</b></span>
+            </div>
+            <div class="total-line">
+                <span>Previous Balance</span>
+                <span>₹ <b id="prevBalance">0.00</b></span>
+            </div>
+            <div class="total-line strong">
+                <span>Net Bill</span>
+                <span>₹ <b id="netBill">0.00</b></span>
+            </div>
+            <div class="total-line due">
+                <span>Balance Due</span>
+                <span>₹ <b id="balanceDue">0.00</b></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button type="submit" class="btn primary">Generate Bill</button>
+        <a href="{{ url_for('history') }}" class="btn ghost">View History</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
 <script>
-
-// Add Product Row
-function addRow() {
-
-    let table = document.getElementById("items");
-
-    let row = table.insertRow();
-
-    row.innerHTML = `
-        <td>
-            <input type="text" name="product[]" required>
-        </td>
-
-        <td>
-            <input type="number" step="0.01" name="qty[]" required>
-        </td>
-
-        <td>
-            <input type="number" step="0.01" name="rate[]" required>
-        </td>
-
-        <td>
-            <button type="button" onclick="removeRow(this)">
-                X
-            </button>
-        </td>
-    `;
-}
-
-
-// Remove Product Row
-function removeRow(button) {
-
-    let row = button.parentNode.parentNode;
-
-    let table = document.getElementById("items");
-
-    if (table.rows.length > 2) {
-        row.remove();
+const I18N = {
+    en: {
+        customer: "Customer Name",
+        pending: "Previous Balance",
+        products: "Product Details",
+        product: "Product",
+        qty: "Quantity",
+        rate: "Rate (₹)",
+        amount: "Amount",
+        remove: "Remove",
+        received: "Cash Received",
+        add: "Add Product"
+    },
+    ta: {
+        customer: "வாடிக்கையாளர் பெயர்",
+        pending: "முந்தைய நிலுவை",
+        products: "பொருள் விவரங்கள்",
+        product: "பொருள்",
+        qty: "அளவு",
+        rate: "விலை (₹)",
+        amount: "தொகை",
+        remove: "நீக்கு",
+        received: "பெற்ற பணம்",
+        add: "பொருள் சேர்"
     }
+};
+
+function setLanguage(lang) {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
 }
-
-
-// CUSTOMER SEARCH BY NAME
 
 const customerInput = document.getElementById("customer");
 const pendingInput = document.getElementById("pending");
+const pendingDisplay = document.getElementById("pendingDisplay");
+const receivedInput = document.getElementById("received");
 const customerStatus = document.getElementById("customerStatus");
+const suggestions = document.getElementById("customerSuggestions");
+const tableBody = document.querySelector("#items tbody");
 
-let customerSearchRequest = null;
+let searchTimer = null;
+let searchController = null;
 
-customerInput.addEventListener("blur", async function () {
+function addRow() {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+        <td><input type="text" name="product[]" placeholder="e.g. Tomato" required></td>
+        <td><input type="number" step="0.01" min="0" name="qty[]" class="qty" required></td>
+        <td><input type="number" step="0.01" min="0" name="rate[]" class="rate" required></td>
+        <td class="amount-cell">0.00</td>
+        <td><button type="button" class="btn danger small" onclick="removeRow(this)">✕</button></td>
+    `;
+    tableBody.appendChild(row);
+    row.querySelector("input").focus();
+}
 
-    const customerName = this.value.trim();
-
-    if (!customerName) {
-        pendingInput.value = 0;
-        return;
-    }
-
-    if (customerSearchRequest) {
-        customerSearchRequest.abort();
-    }
-
-    customerSearchRequest = new AbortController();
-
-    try {
-
-        const response = await fetch(
-            "/customer/name/" + encodeURIComponent(customerName),
-            { signal: customerSearchRequest.signal }
-        );
-
-        if (!response.ok) {
-            throw new Error("Customer search failed");
-        }
-
-        const data = await response.json();
-
-        if (data.found) {
-
-            customerInput.value = data.name;
-            pendingInput.value = data.balance;
-
-            customerStatus.textContent = "Existing customer found";
-            customerStatus.style.color = "green";
-
-        } else {
-
-            pendingInput.value = 0;
-
-            customerStatus.textContent = "New customer";
-            customerStatus.style.color = "blue";
-
-        }
-
-    } catch (error) {
-
-        if (error.name !== "AbortError") {
-            console.error(error);
-
-            customerStatus.textContent = "Unable to search customer";
-            customerStatus.style.color = "red";
-        }
-
-    }
-});
-
-
-// Clear old balance when customer name changes
-customerInput.addEventListener("input", function () {
-
-    pendingInput.value = 0;
-    customerStatus.textContent = "";
-
-});
-
-
-// LANGUAGE SWITCH
-
-function changeLanguage() {
-
-    let lang = document.getElementById("language").value;
-
-    if (lang === "ta") {
-
-        document.getElementById("lbl_customer").innerHTML =
-            "வாடிக்கையாளர் பெயர்";
-
-        document.getElementById("lbl_pending").innerHTML =
-            "முந்தைய நிலுவை";
-
-        document.getElementById("lbl_received").innerHTML =
-            "பெறப்பட்ட தொகை";
-
-        document.getElementById("lbl_product").innerHTML =
-            "பொருள் விவரங்கள்";
-
-        document.getElementById("th_product").innerHTML =
-            "பொருள்";
-
-        document.getElementById("th_qty").innerHTML =
-            "அளவு";
-
-        document.getElementById("th_rate").innerHTML =
-            "விலை";
-
-        document.getElementById("th_remove").innerHTML =
-            "நீக்கு";
-
-    } else {
-
-        document.getElementById("lbl_customer").innerHTML =
-            "Customer Name";
-
-        document.getElementById("lbl_pending").innerHTML =
-            "Previous Balance";
-
-        document.getElementById("lbl_received").innerHTML =
-            "Cash Received";
-
-        document.getElementById("lbl_product").innerHTML =
-            "Product Details";
-
-        document.getElementById("th_product").innerHTML =
-            "Product";
-
-        document.getElementById("th_qty").innerHTML =
-            "Quantity";
-
-        document.getElementById("th_rate").innerHTML =
-            "Rate";
-
-        document.getElementById("th_remove").innerHTML =
-            "Remove";
+function removeRow(button) {
+    if (tableBody.rows.length > 1) {
+        button.closest("tr").remove();
+        recalculate();
     }
 }
 
-</script>
+function rowAmount(row) {
+    const qty = parseFloat(row.querySelector(".qty")?.value || 0) || 0;
+    const rate = parseFloat(row.querySelector(".rate")?.value || 0) || 0;
+    return qty * rate;
+}
 
-</body>
-</html>
+function fmt(n) {
+    return (Number(n) || 0).toFixed(2);
+}
+
+function recalculate() {
+    let total = 0;
+    tableBody.querySelectorAll("tr").forEach(row => {
+        const amount = rowAmount(row);
+        total += amount;
+        const cell = row.querySelector(".amount-cell");
+        if (cell) cell.textContent = fmt(amount);
+    });
+
+    const pending = parseFloat(pendingInput.value || 0) || 0;
+    const received = parseFloat(receivedInput.value || 0) || 0;
+    const net = total + pending;
+    const balance = net - received;
+
+    document.getElementById("grandTotal").textContent = fmt(total);
+    document.getElementById("prevBalance").textContent = fmt(pending);
+    document.getElementById("netBill").textContent = fmt(net);
+    document.getElementById("balanceDue").textContent = fmt(balance);
+}
+
+tableBody.addEventListener("input", function (e) {
+    if (e.target.classList.contains("qty") || e.target.classList.contains("rate")) {
+        recalculate();
+    }
+});
+
+receivedInput.addEventListener("input", recalculate);
+
+customerInput.addEventListener("input", function () {
+    const value = this.value.trim();
+
+    pendingInput.value = 0;
+    pendingDisplay.value = "0.00";
+    customerStatus.textContent = "";
+    customerStatus.className = "hint";
+    recalculate();
+
+    clearTimeout(searchTimer);
+    if (!value) return;
+
+    searchTimer = setTimeout(async () => {
+        try {
+            const res = await fetch("/api/customers?q=" + encodeURIComponent(value));
+            if (!res.ok) return;
+            const rows = await res.json();
+            suggestions.innerHTML = "";
+            rows.forEach(row => {
+                const option = document.createElement("option");
+                option.value = row.name;
+                option.label = row.balance > 0 ? `Balance: ₹ ${fmt(row.balance)}` : "No pending";
+                suggestions.appendChild(option);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }, 200);
+});
+
+async function lookupCustomer() {
+    const name = customerInput.value.trim();
+    if (!name) return;
+
+    if (searchController) searchController.abort();
+    searchController = new AbortController();
+
+    try {
+        const response = await fetch(
+            "/customer/name/" + encodeURIComponent(name),
+            { signal: searchController.signal }
+        );
+        if (!response.ok) throw new Error("Customer search failed");
+        const data = await response.json();
+
+        if (data.found) {
+            customerInput.value = data.name;
+            pendingInput.value = data.balance;
+            pendingDisplay.value = fmt(data.balance);
+            customerStatus.textContent = "Existing customer found";
+            customerStatus.className = "hint success";
+        } else {
+            pendingInput.value = 0;
+            pendingDisplay.value = "0.00";
+            customerStatus.textContent = "New customer";
+            customerStatus.className = "hint info";
+        }
+        recalculate();
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error(error);
+            customerStatus.textContent = "Unable to search customer";
+            customerStatus.className = "hint error";
+        }
+    }
+}
+
+customerInput.addEventListener("change", lookupCustomer);
+customerInput.addEventListener("blur", lookupCustomer);
+
+document.getElementById("billForm").addEventListener("submit", function (e) {
+    if (!customerInput.value.trim()) {
+        e.preventDefault();
+        customerInput.focus();
+    }
+});
+</script>
+{% endblock %}

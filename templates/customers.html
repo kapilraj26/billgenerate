@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Customers</h1>
+        <p class="muted">Customer list with pending balances</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn primary">+ New Bill</a>
+</div>
+
+<form method="GET" class="search-bar card slim">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search customer by name">
+    <button type="submit" class="btn secondary">Search</button>
+    {% if query %}
+    <a href="{{ url_for('customers') }}" class="btn ghost">Clear</a>
+    {% endif %}
+</form>
+
+<div class="card table-card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th class="right">Pending Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in customers %}
+                <tr>
+                    <td>{{ row.customer_name }}</td>
+                    <td>{{ row.phone or '-' }}</td>
+                    <td class="right {{ 'due-text' if row.pending_balance and row.pending_balance > 0 else '' }}">₹ {{ row.pending_balance|money }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="empty">No customers found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,57 +1,78 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>Daily Sales Dashboard</title>
+{% block title %}Dashboard{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static',
-          filename='style.css') }}">
-</head>
-
-<body>
-
-<div class="container">
-
-    <h1>Daily Sales Report</h1>
-
-    <h2>{{ today }}</h2>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>Total Bills</h3>
-            <h1>{{ report.bills }}</h1>
-        </div>
-
-        <div class="card">
-            <h3>Total Sales</h3>
-            <h1>₹{{ report.sales }}</h1>
-        </div>
-
-        <div class="card">
-            <h3>Cash Received</h3>
-            <h1>₹{{ report.received }}</h1>
-        </div>
-
-        <div class="card">
-            <h3>Pending Amount</h3>
-            <h1>₹{{ report.balance }}</h1>
-        </div>
-
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Daily Sales Dashboard</h1>
+        <p class="muted">{{ today.strftime('%d/%m/%Y') }}</p>
     </div>
-
-    <br>
-
-    <a href="/">
-        <button>New Bill</button>
-    </a>
-
-    <a href="/history">
-        <button>Bill History</button>
-    </a>
-
+    <a href="{{ url_for('index') }}" class="btn primary">+ New Bill</a>
 </div>
 
-</body>
-</html>
+<div class="cards">
+    <div class="stat-card">
+        <span class="stat-label">Today's Bills</span>
+        <span class="stat-value">{{ report.bills }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Today's Sales</span>
+        <span class="stat-value">₹ {{ report.sales|money }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Cash Received</span>
+        <span class="stat-value green">₹ {{ report.received|money }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Pending Amount</span>
+        <span class="stat-value red">₹ {{ report.balance|money }}</span>
+    </div>
+</div>
+
+<div class="cards secondary-cards">
+    <div class="stat-card compact">
+        <span class="stat-label">Total Bills (All Time)</span>
+        <span class="stat-value small">{{ overall.bills }}</span>
+    </div>
+    <div class="stat-card compact">
+        <span class="stat-label">Total Sales (All Time)</span>
+        <span class="stat-value small">₹ {{ overall.sales|money }}</span>
+    </div>
+    <div class="stat-card compact">
+        <span class="stat-label">Total Cash Received</span>
+        <span class="stat-value small green">₹ {{ overall.received|money }}</span>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="section-head">
+        <h2>Top Pending Balances</h2>
+        <a href="{{ url_for('customers') }}" class="btn ghost small">View All Customers</a>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th class="right">Pending Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in top_dues %}
+                <tr>
+                    <td>{{ row.customer_name }}</td>
+                    <td>{{ row.phone or '-' }}</td>
+                    <td class="right due-text">₹ {{ row.pending_balance|money }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="empty">No pending balances. All accounts are clear!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
