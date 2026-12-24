@@ -80,8 +80,6 @@
 
 <div class="invoice-actions no-print">
     <button type="button" class="btn primary" onclick="shareInvoice()">📤 Share Invoice</button>
-    <button type="button" class="btn secondary" onclick="shareWhatsApp()">🟢 WhatsApp Share</button>
-    <a class="btn secondary" href="{{ url_for('bill_pdf', bill_no=bill.bill_no) }}">⬇ Download PDF</a>
     <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
     <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
     <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
@@ -91,25 +89,8 @@
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
-function billText() {
-    return [
-        "{{ shop_tamil }} - {{ shop_name }}",
-        "Bill No: {{ bill.bill_no }}",
-        "Date: {{ bill.bill_date }}",
-        "Customer: {{ bill.customer }}",
-        "Grand Total: Rs. {{ bill.grand_total|money }}",
-        "Previous Balance: Rs. {{ bill.pending|money }}",
-        "Net Bill: Rs. {{ bill.net_bill|money }}",
-        "Received: Rs. {{ bill.received|money }}",
-        "Balance: Rs. {{ bill.balance|money }}",
-        "View Invoice: {{ request.url }}",
-        "Phone: {{ shop_phone }}"
-    ].join("\n");
-}
-
 async function shareInvoice() {
     const invoice = document.getElementById("invoice");
-    const text = billText();
 
     try {
         const canvas = await html2canvas(invoice, {
@@ -129,17 +110,11 @@ async function shareInvoice() {
                 try {
                     await navigator.share({
                         title: "Invoice {{ bill.bill_no }}",
-                        text: text,
                         files: [file]
                     });
                 } catch (error) {
-                    if (error.name === "AbortError") return;
-                    try {
-                        await navigator.share({ files: [file] });
-                    } catch (fallbackError) {
-                        if (fallbackError.name !== "AbortError") {
-                            alert("Sharing failed. Please try again.");
-                        }
+                    if (error.name !== "AbortError") {
+                        alert("Sharing failed. Please try again.");
                     }
                 }
             } else {
@@ -149,20 +124,12 @@ async function shareInvoice() {
                 link.download = "invoice-{{ bill.bill_no }}.png";
                 link.click();
                 URL.revokeObjectURL(imageURL);
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).catch(function () {});
-                }
             }
         }, "image/png");
     } catch (error) {
         console.error(error);
         alert("Unable to generate invoice image.");
     }
-}
-
-function shareWhatsApp() {
-    const text = encodeURIComponent(billText());
-    window.open("https://wa.me/?text=" + text, "_blank");
 }
 </script>
 {% endblock %}
