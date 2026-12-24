@@ -342,6 +342,20 @@ body.share-modal-open { overflow: hidden; }
     border-radius: 10px;
 }
 
+.share-steps {
+    margin: 6px 0;
+    padding-left: 20px;
+}
+
+.share-steps li { margin: 3px 0; }
+
+.share-note {
+    display: block;
+    margin-top: 6px;
+    font-weight: 600;
+    color: var(--green-800);
+}
+
 .share-preview-wrap {
     padding: 8px;
     text-align: center;

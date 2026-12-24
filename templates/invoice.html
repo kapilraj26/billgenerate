@@ -91,10 +91,15 @@
             <button type="button" class="share-close" onclick="closeShareModal()" aria-label="Close">✕</button>
         </div>
 
-        <p class="share-instruction" id="shareInstruction">
-            Image-ஐ <strong>press &amp; hold</strong> பண்ணி <strong>Share image</strong> →
-            <strong>WhatsApp</strong> select பண்ணுங்க. Image மட்டும் தான் share ஆகும் ✅
-        </p>
+        <div class="share-instruction" id="shareInstruction">
+            <strong>Image-ஐ WhatsApp-க்கு அனுப்ப:</strong>
+            <ol class="share-steps">
+                <li>கீழே உள்ள image-ஐ <strong>press &amp; hold</strong> பண்ணுங்க</li>
+                <li><strong>Share image</strong> select பண்ணுங்க</li>
+                <li><strong>WhatsApp</strong> select பண்ணி contact choose பண்ணுங்க</li>
+            </ol>
+            <span class="share-note">Image மட்டும் தான் share ஆகும் ✅</span>
+        </div>
 
         <div class="share-preview-wrap">
             <img id="sharePreview" class="share-preview" alt="Invoice {{ bill.bill_no }} image">
@@ -200,12 +205,8 @@ function openShareModal(file) {
     invoiceSharePreviewUrl = URL.createObjectURL(file);
     preview.src = invoiceSharePreviewUrl;
 
-    if (instruction) {
-        if (/Android/i.test(navigator.userAgent)) {
-            instruction.innerHTML = 'Image-ஐ <strong>press &amp; hold</strong> பண்ணி <strong>Share image</strong> → <strong>WhatsApp</strong> select பண்ணுங்க. Image மட்டும் தான் share ஆகும் ✅';
-        } else {
-            instruction.innerHTML = 'Image-ஐ right-click / press &amp; hold பண்ணி <strong>Save image</strong> or <strong>Share</strong> select பண்ணுங்க.';
-        }
+    if (instruction && !/Android/i.test(navigator.userAgent)) {
+        instruction.innerHTML = 'Image-ஐ right-click / press &amp; hold பண்ணி <strong>Save image</strong> or <strong>Share</strong> select பண்ணுங்க.';
     }
 
     modal.hidden = false;
@@ -282,30 +283,34 @@ async function shareInvoice() {
         }
 
         const file = await buildInvoiceImage();
-        const shareData = { files: [file] };
+        const isAndroid = /Android/i.test(navigator.userAgent);
 
-        let canShareFiles = false;
-        try {
-            canShareFiles = !!(navigator.share && navigator.canShare && navigator.canShare(shareData));
-        } catch (error) {
-            console.error("canShare check failed:", error);
-        }
-
-        if (canShareFiles) {
+        // On Android, browser file-share to WhatsApp fails on many phones
+        // ("Can't send empty message"), so show the image preview and let the
+        // user use the reliable long-press "Share image" / Save Image option.
+        if (!isAndroid) {
+            const shareData = { files: [file] };
+            let canShareFiles = false;
             try {
-                // Share the image file only (no text/caption).
-                await navigator.share(shareData);
-                return;
+                canShareFiles = !!(navigator.share && navigator.canShare && navigator.canShare(shareData));
             } catch (error) {
-                if (error && error.name === "AbortError") {
+                console.error("canShare check failed:", error);
+            }
+
+            if (canShareFiles) {
+                try {
+                    // Share the image file only (no text/caption).
+                    await navigator.share(shareData);
                     return;
+                } catch (error) {
+                    if (error && error.name === "AbortError") {
+                        return;
+                    }
+                    console.error("Share failed:", error);
                 }
-                console.error("Share failed:", error);
             }
         }
 
-        // Browser doesn't support file sharing (or share failed):
-        // show the invoice image so user can long-press share / save.
         openShareModal(file);
     } catch (error) {
         console.error(error);
