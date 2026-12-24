@@ -156,10 +156,16 @@ window.addEventListener("load", function () {
 
 async function shareInvoice() {
     const isFirefoxAndroid = /Android/i.test(navigator.userAgent) && /Firefox/i.test(navigator.userAgent);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
     try {
         const file = await buildInvoiceImage();
-        const shareData = { files: [file] };
+        // Android WhatsApp rejects file-only shares ("Can't send empty message"),
+        // so send an invisible zero-width text along with the image.
+        const shareData = isIOS
+            ? { files: [file] }
+            : { files: [file], text: "\u200B" };
 
         if (!isFirefoxAndroid && navigator.share && navigator.canShare && navigator.canShare(shareData)) {
             try {
