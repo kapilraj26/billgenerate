@@ -620,13 +620,10 @@ body.share-modal-open { overflow: hidden; }
     color: #111;
 }
 
-.invoice-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 14px;
+.inv-date {
+    text-align: right;
     font-weight: 600;
-    flex-wrap: wrap;
+    margin-top: 10px;
 }
 
 .invoice-customer {
