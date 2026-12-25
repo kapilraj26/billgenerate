@@ -392,6 +392,21 @@ body.share-modal-open { overflow: hidden; }
 
 .share-small-hint[hidden] { display: none; }
 
+.chrome-share-hint {
+    max-width: 560px;
+    margin: 14px auto 0;
+    padding: 10px 14px;
+    border: 1px solid #b7e0c2;
+    border-radius: 10px;
+    background: #eaf7ee;
+    color: #14532d;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.chrome-share-hint[hidden] { display: none; }
+
 .section-head {
     display: flex;
     align-items: center;

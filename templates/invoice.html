@@ -84,6 +84,9 @@
     <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
     <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
 </div>
+<p class="chrome-share-hint no-print" id="chromeShareHint" hidden>
+    Chrome-ல open ஆயிடுச்சு ✅ இப்போ <strong>📤 Share Invoice</strong> tap பண்ணுங்க.
+</p>
 <div id="shareModal" class="share-modal no-print" hidden>
     <div class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
         <div class="share-dialog-head">
@@ -140,6 +143,38 @@ function shareDiag(event, detail) {
             body: payload
         }).catch(function () {});
     } catch (error) {}
+}
+
+function isAndroidWebViewBrowser() {
+    const ua = navigator.userAgent || "";
+    if (!/Android/i.test(ua)) {
+        return false;
+    }
+    if (/VivoBrowser|HeyTapBrowser|OppoBrowser|MiuiBrowser|UCBrowser|MQQBrowser/i.test(ua)) {
+        return true;
+    }
+    if (/\bwv\b/i.test(ua)) {
+        return true;
+    }
+    try {
+        const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+        return brands.some(function (b) {
+            return /Android WebView/i.test(b.brand || "");
+        });
+    } catch (error) {
+        return false;
+    }
+}
+
+function openInChromeForShare() {
+    const target = new URL(window.location.href);
+    target.searchParams.set("share", "1");
+    const fallbackUrl = target.toString();
+    const intentPath = fallbackUrl.replace(/^https?:\/\//i, "");
+    const intentUrl = "intent://" + intentPath +
+        "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+        encodeURIComponent(fallbackUrl) + ";end";
+    window.location.href = intentUrl;
 }
 
 shareDiag("page_load", "secure=" + window.isSecureContext + " ua=" + navigator.userAgent);
@@ -287,6 +322,17 @@ window.addEventListener("load", function () {
             }
         });
     }
+    if (new URLSearchParams(window.location.search).get("share") === "1") {
+        const hint = document.getElementById("chromeShareHint");
+        if (hint) {
+            if (isAndroidWebViewBrowser()) {
+                hint.textContent = "Chrome browser-ல open பண்ண முடியல. Play Store-ல Chrome install பண்ணி, இந்த link-ஐ Chrome-ல open பண்ணுங்க.";
+            } else {
+                hint.innerHTML = "Chrome-ல open ஆயிடுச்சு ✅ இப்போ <strong>📤 Share Invoice</strong> tap பண்ணுங்க.";
+            }
+            hint.hidden = false;
+        }
+    }
     setTimeout(function () {
         buildInvoiceImage().catch(function (error) {
             console.error("Invoice image preload failed:", error);
@@ -348,6 +394,15 @@ function openNativeShare(file) {
 
 function shareInvoice() {
     const shareBtn = document.getElementById("shareBtn");
+
+    // VivoBrowser / Android WebView shares files to WhatsApp without the
+    // content URI, causing WhatsApp's "Can't send empty message" error.
+    // Open the same invoice in real Chrome, where image sharing works.
+    if (isAndroidWebViewBrowser()) {
+        shareDiag("redirect_chrome", "");
+        openInChromeForShare();
+        return;
+    }
 
     // Pre-generated file is already ready: call native share immediately
     // inside the click so the user gesture is never lost.
