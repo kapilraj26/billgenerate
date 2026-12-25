@@ -400,6 +400,36 @@ def load_bill(bill_no):
     }
 
 
+@app.route("/api/share-diag", methods=["POST"])
+def share_diag():
+    data = request.get_json(silent=True) or {}
+    event = str(data.get("event", ""))[:60]
+    bill_no = str(data.get("bill_no", ""))[:40]
+    detail = str(data.get("detail", ""))[:1000]
+    ua = (request.headers.get("User-Agent") or "")[:500]
+    try:
+        with db_cursor(create_schema=False) as (conn, cur):
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS client_diag (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    event VARCHAR(60),
+                    bill_no VARCHAR(40),
+                    ua VARCHAR(500),
+                    detail VARCHAR(1000)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                """
+            )
+            cur.execute(
+                "INSERT INTO client_diag (event, bill_no, ua, detail) VALUES (%s, %s, %s, %s)",
+                (event, bill_no, ua, detail),
+            )
+    except Exception:
+        app.logger.exception("share diag log failed")
+    return ("", 204)
+
+
 @app.route("/bill/<bill_no>")
 def view_bill(bill_no):
     bill = load_bill(bill_no)

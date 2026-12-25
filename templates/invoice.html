@@ -122,6 +122,27 @@
 <script src="{{ url_for('static', filename='html2canvas.min.js') }}"></script>
 <script>
 const SHARE_FILE_BASE = "invoice-{{ bill.bill_no }}";
+
+function shareDiag(event, detail) {
+    try {
+        const brands = (navigator.userAgentData && navigator.userAgentData.brands)
+            ? navigator.userAgentData.brands.map(function (b) { return b.brand + " " + b.version; }).join(", ")
+            : "";
+        const payload = JSON.stringify({
+            event: event,
+            bill_no: "{{ bill.bill_no }}",
+            detail: (detail || "") + " | brands=" + brands + " | platform=" + (navigator.platform || "") + " | mobile=" + (navigator.userAgentData ? navigator.userAgentData.mobile : "")
+        });
+        fetch("/api/share-diag", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: payload
+        }).catch(function () {});
+    } catch (error) {}
+}
+
+shareDiag("page_load", "secure=" + window.isSecureContext + " ua=" + navigator.userAgent);
 let invoiceShareFile = null;
 let invoiceSharePromise = null;
 let invoiceSharePreviewUrl = null;
@@ -291,6 +312,8 @@ function openNativeShare(file) {
         console.error("canShare check failed:", error);
     }
 
+    shareDiag("share_click", "canShare=" + canShareFiles + " file=" + file.name + " " + file.type + " " + file.size + " hasShare=" + (typeof navigator.share) + " hasCanShare=" + (typeof navigator.canShare));
+
     if (!canShareFiles) {
         resetShareButton();
         openShareModal(file);
@@ -300,8 +323,10 @@ function openNativeShare(file) {
     try {
         const result = navigator.share(shareData);
         Promise.resolve(result).then(function () {
+            shareDiag("share_resolved", "");
             resetShareButton();
         }, function (error) {
+            shareDiag("share_rejected", (error && error.name ? error.name : "") + ":" + (error && error.message ? error.message : ""));
             resetShareButton();
             if (error && error.name === "AbortError") {
                 return;
@@ -311,6 +336,7 @@ function openNativeShare(file) {
             openShareModal(file);
         });
     } catch (error) {
+        shareDiag("share_throw", (error && error.name ? error.name : "") + ":" + (error && error.message ? error.message : ""));
         resetShareButton();
         if (error && error.name === "AbortError") {
             return;
