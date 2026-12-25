@@ -273,54 +273,76 @@ window.addEventListener("load", function () {
     }, 400);
 });
 
-async function shareInvoice() {
+function resetShareButton() {
     const shareBtn = document.getElementById("shareBtn");
+    if (shareBtn) {
+        shareBtn.disabled = false;
+        shareBtn.textContent = "📤 Share Invoice";
+    }
+}
+
+function openNativeShare(file) {
+    // Share the invoice image file only (no title, text or link).
+    const shareData = { files: [file] };
+    let canShareFiles = false;
+    try {
+        canShareFiles = !!(navigator.share && navigator.canShare && navigator.canShare(shareData));
+    } catch (error) {
+        console.error("canShare check failed:", error);
+    }
+
+    if (!canShareFiles) {
+        resetShareButton();
+        openShareModal(file);
+        return;
+    }
 
     try {
-        if (shareBtn) {
-            shareBtn.disabled = true;
-            shareBtn.textContent = "⏳ Preparing...";
-        }
-
-        const file = await buildInvoiceImage();
-        const isAndroid = /Android/i.test(navigator.userAgent);
-
-        // On Android, browser file-share to WhatsApp fails on many phones
-        // ("Can't send empty message"), so show the image preview and let the
-        // user use the reliable long-press "Share image" / Save Image option.
-        if (!isAndroid) {
-            const shareData = { files: [file] };
-            let canShareFiles = false;
-            try {
-                canShareFiles = !!(navigator.share && navigator.canShare && navigator.canShare(shareData));
-            } catch (error) {
-                console.error("canShare check failed:", error);
+        const result = navigator.share(shareData);
+        Promise.resolve(result).then(function () {
+            resetShareButton();
+        }, function (error) {
+            resetShareButton();
+            if (error && error.name === "AbortError") {
+                return;
             }
-
-            if (canShareFiles) {
-                try {
-                    // Share the image file only (no text/caption).
-                    await navigator.share(shareData);
-                    return;
-                } catch (error) {
-                    if (error && error.name === "AbortError") {
-                        return;
-                    }
-                    console.error("Share failed:", error);
-                }
-            }
-        }
-
-        openShareModal(file);
+            console.error("Share failed:", error);
+            // Only show the image preview if the browser share sheet itself failed.
+            openShareModal(file);
+        });
     } catch (error) {
-        console.error(error);
-        alert("Unable to create invoice image. Please refresh and try again.");
-    } finally {
-        if (shareBtn) {
-            shareBtn.disabled = false;
-            shareBtn.textContent = "📤 Share Invoice";
+        resetShareButton();
+        if (error && error.name === "AbortError") {
+            return;
         }
+        console.error("Share failed:", error);
+        openShareModal(file);
     }
+}
+
+function shareInvoice() {
+    const shareBtn = document.getElementById("shareBtn");
+
+    // Pre-generated file is already ready: call native share immediately
+    // inside the click so the user gesture is never lost.
+    if (invoiceShareFile) {
+        openNativeShare(invoiceShareFile);
+        return;
+    }
+
+    if (shareBtn) {
+        shareBtn.disabled = true;
+        shareBtn.textContent = "⏳ Preparing...";
+    }
+
+    buildInvoiceImage().then(function (file) {
+        resetShareButton();
+        openNativeShare(file);
+    }).catch(function (error) {
+        console.error(error);
+        resetShareButton();
+        alert("Unable to create invoice image. Please refresh and try again.");
+    });
 }
 </script>
 {% endblock %}
