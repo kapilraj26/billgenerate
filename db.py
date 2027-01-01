@@ -1,9 +1,11 @@
 """Database helpers for the Aiven MySQL backend."""
 
 import os
+import threading
 from contextlib import contextmanager
 
 import mysql.connector
+from mysql.connector.pooling import MySQLConnectionPool
 
 
 SCHEMA_STATEMENTS = [
@@ -77,7 +79,12 @@ def db_settings():
     }
 
 
-def get_connection():
+_pool = None
+_pool_key = None
+_pool_lock = threading.Lock()
+
+
+def connection_kwargs():
     settings = db_settings()
 
     kwargs = {
@@ -99,7 +106,33 @@ def get_connection():
     if os.getenv("DB_SSL_DISABLED", "").strip().lower() in ("1", "true", "yes"):
         kwargs["ssl_disabled"] = True
 
-    return mysql.connector.connect(**kwargs)
+    return kwargs
+
+
+def get_pool():
+    global _pool, _pool_key
+    kwargs = connection_kwargs()
+    key = (kwargs["host"], kwargs["port"], kwargs["user"], kwargs["database"])
+    if _pool is None or _pool_key != key:
+        with _pool_lock:
+            if _pool is None or _pool_key != key:
+                _pool = MySQLConnectionPool(
+                    pool_name="billgenerate",
+                    pool_size=5,
+                    pool_reset_session=True,
+                    **kwargs,
+                )
+                _pool_key = key
+    return _pool
+
+
+def get_connection():
+    try:
+        conn = get_pool().get_connection()
+        conn.ping(reconnect=True)
+        return conn
+    except Exception:
+        return mysql.connector.connect(**connection_kwargs())
 
 
 _schema_ready = False
