@@ -67,7 +67,7 @@
                     <td data-label="Quantity" data-label-i18n="qty"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
                     <td data-label="Rate (₹)" data-label-i18n="rate"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
                     <td class="amount-cell" data-label="Amount" data-label-i18n="amount">0.00</td>
-                    <td class="remove-cell"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="Remove product">✕ <span class="remove-text" data-i18n="remove">Remove</span></button></td>
+                    <td class="remove-cell" data-label="Remove" data-label-i18n="remove"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="Remove product" title="Remove">✕ <span class="remove-text" data-i18n="remove">Remove</span></button></td>
                 </tr>
             </tbody>
         </table>
@@ -164,7 +164,7 @@ function addRow() {
         <td data-label="${t.qty}" data-label-i18n="qty"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
         <td data-label="${t.rate}" data-label-i18n="rate"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
         <td class="amount-cell" data-label="${t.amount}" data-label-i18n="amount">0.00</td>
-        <td class="remove-cell"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="${t.remove}">✕ <span class="remove-text" data-i18n="remove">${t.remove}</span></button></td>
+        <td class="remove-cell" data-label="${t.remove}" data-label-i18n="remove"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="${t.remove}" title="${t.remove}">✕ <span class="remove-text" data-i18n="remove">${t.remove}</span></button></td>
     `;
     tableBody.appendChild(row);
     row.querySelector("input").focus();
