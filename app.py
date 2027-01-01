@@ -90,11 +90,16 @@ def nice_date_filter(value):
 
 @app.context_processor
 def inject_shop():
+    try:
+        asset_version = int(os.path.getmtime(os.path.join(app.static_folder, "style.css")))
+    except OSError:
+        asset_version = int(datetime.now().timestamp())
     return {
         "shop_tamil": Title_name,
         "shop_name": SHOP_NAME,
         "shop_phone": SHOP_PHONE,
         "now_year": datetime.now().year,
+        "asset_version": asset_version,
     }
 
 
