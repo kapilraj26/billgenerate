@@ -102,12 +102,19 @@ def get_connection():
     return mysql.connector.connect(**kwargs)
 
 
+_schema_ready = False
+
+
 def ensure_schema(conn):
-    """Create the required tables if the fresh Aiven database is empty."""
+    """Create the required tables once for this process."""
+    global _schema_ready
+    if _schema_ready:
+        return
     cursor = conn.cursor()
     try:
         for statement in SCHEMA_STATEMENTS:
             cursor.execute(statement)
+        _schema_ready = True
     finally:
         cursor.close()
 
