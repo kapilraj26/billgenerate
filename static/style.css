@@ -754,17 +754,18 @@ body.share-modal-open { overflow: hidden; }
     input[type="password"],
     select { font-size: 16px; }
 
-    /* Phone-friendly product entry rows: Product | Qty | Rate | Remove on one line */
+    /* Phone-friendly product rows: Product | Qty | Rate | Amount | Remove on one line */
+    .bill-form { padding: 12px; }
     .section-head .btn { white-space: nowrap; flex-shrink: 0; }
     .items-table { display: block; }
     .items-table thead { display: none; }
     .items-table tbody { display: grid; gap: 10px; }
     .items-table tr {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 56px 62px 40px;
+        grid-template-columns: minmax(0, 1fr) 44px 50px 56px 38px;
         align-items: end;
-        gap: 5px;
-        padding: 8px;
+        gap: 3px;
+        padding: 8px 6px;
         border: 1px solid var(--line);
         border-radius: 12px;
         background: #fbfdfb;
@@ -777,15 +778,17 @@ body.share-modal-open { overflow: hidden; }
         text-align: left;
     }
     .items-table td::before {
-        content: attr(data-label);
+        content: attr(data-short-label);
         display: block;
         margin-bottom: 3px;
-        font-size: 10px;
+        overflow: hidden;
+        font-size: 9px;
         font-weight: 700;
         color: var(--muted);
         text-transform: uppercase;
-        letter-spacing: 0.01em;
+        letter-spacing: 0;
         white-space: nowrap;
+        text-overflow: ellipsis;
     }
     .items-table td:first-child { grid-column: auto; min-width: 0; }
     .items-table input {
@@ -793,24 +796,27 @@ body.share-modal-open { overflow: hidden; }
         padding: 8px 6px;
         font-size: 16px;
     }
-    .items-table input[name="product[]"] { padding: 8px 8px; }
+    .items-table input[name="product[]"] { padding: 8px 5px; font-size: 16px; }
+    .items-table .qty,
+    .items-table .rate {
+        padding: 8px 3px;
+        font-size: 15px;
+        text-align: center;
+    }
     .items-table td.amount-cell {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 2px;
-        padding: 6px 0 0;
-        border-top: 1px dashed var(--line);
-        font-size: 16px;
-    }
-    .items-table td.amount-cell::before {
-        margin: 0;
-        font-size: 11px;
-    }
-    .items-table td.remove-cell {
         grid-column: 4;
+        grid-row: 1;
+        align-self: end;
+        overflow: hidden;
+        padding: 0 1px 9px;
+        font-size: 13px;
+        text-align: right;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .items-table td.amount-cell::before { text-align: right; }
+    .items-table td.remove-cell {
+        grid-column: 5;
         grid-row: 1;
         display: flex;
         flex-direction: column;
@@ -819,9 +825,9 @@ body.share-modal-open { overflow: hidden; }
     .items-table td.remove-cell::before { text-align: center; }
     .items-table .btn.danger {
         width: 100%;
-        height: 40px;
+        height: 37px;
         padding: 0;
-        font-size: 15px;
+        font-size: 14px;
     }
     .items-table .remove-text { display: none; }
 }

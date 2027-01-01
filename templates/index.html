@@ -14,7 +14,7 @@
     </div>
 </div>
 
-<form method="POST" action="{{ url_for('index') }}" id="billForm" class="card">
+<form method="POST" action="{{ url_for('index') }}" id="billForm" class="card bill-form">
     <div class="grid two bill-meta">
         <div class="field">
             <label for="customer" data-i18n="customer">Customer Name</label>
@@ -63,11 +63,11 @@
             </thead>
             <tbody>
                 <tr>
-                    <td data-label="Product" data-label-i18n="product"><input type="text" name="product[]" placeholder="e.g. Tomato" enterkeyhint="next" required></td>
-                    <td data-label="Quantity" data-label-i18n="qty"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
-                    <td data-label="Rate (₹)" data-label-i18n="rate"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
-                    <td class="amount-cell" data-label="Amount" data-label-i18n="amount">0.00</td>
-                    <td class="remove-cell" data-label="Remove" data-label-i18n="remove"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="Remove product" title="Remove">✕ <span class="remove-text" data-i18n="remove">Remove</span></button></td>
+                    <td data-label="Product" data-label-i18n="product" data-short-label="Product" data-short-label-i18n="productShort"><input type="text" name="product[]" placeholder="e.g. Tomato" enterkeyhint="next" required></td>
+                    <td data-label="Quantity" data-label-i18n="qty" data-short-label="Qty" data-short-label-i18n="qtyShort"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
+                    <td data-label="Rate (₹)" data-label-i18n="rate" data-short-label="Rate (₹)" data-short-label-i18n="rateShort"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
+                    <td class="amount-cell" data-label="Amount" data-label-i18n="amount" data-short-label="Amount" data-short-label-i18n="amountShort">0.00</td>
+                    <td class="remove-cell" data-label="Remove" data-label-i18n="remove" data-short-label="Remove" data-short-label-i18n="removeShort"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="Remove product" title="Remove">✕ <span class="remove-text" data-i18n="remove">Remove</span></button></td>
                 </tr>
             </tbody>
         </table>
@@ -114,7 +114,12 @@ const I18N = {
         amount: "Amount",
         remove: "Remove",
         received: "Cash Received",
-        add: "Add Product"
+        add: "Add Product",
+        productShort: "Product",
+        qtyShort: "Qty",
+        rateShort: "Rate (₹)",
+        amountShort: "Amount",
+        removeShort: "Remove"
     },
     ta: {
         customer: "வாடிக்கையாளர் பெயர்",
@@ -126,7 +131,12 @@ const I18N = {
         amount: "தொகை",
         remove: "நீக்கு",
         received: "பெற்ற பணம்",
-        add: "பொருள் சேர்"
+        add: "பொருள் சேர்",
+        productShort: "பொருள்",
+        qtyShort: "அளவு",
+        rateShort: "விலை (₹)",
+        amountShort: "தொகை",
+        removeShort: "நீக்கு"
     }
 };
 
@@ -142,6 +152,10 @@ function setLanguage(lang) {
     document.querySelectorAll("[data-label-i18n]").forEach(el => {
         const key = el.getAttribute("data-label-i18n");
         if (I18N[lang][key]) el.setAttribute("data-label", I18N[lang][key]);
+    });
+    document.querySelectorAll("[data-short-label-i18n]").forEach(el => {
+        const key = el.getAttribute("data-short-label-i18n");
+        if (I18N[lang][key]) el.setAttribute("data-short-label", I18N[lang][key]);
     });
 }
 
@@ -160,11 +174,11 @@ function addRow() {
     const t = I18N[currentLang];
     const row = document.createElement("tr");
     row.innerHTML = `
-        <td data-label="${t.product}" data-label-i18n="product"><input type="text" name="product[]" placeholder="e.g. Tomato" enterkeyhint="next" required></td>
-        <td data-label="${t.qty}" data-label-i18n="qty"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
-        <td data-label="${t.rate}" data-label-i18n="rate"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
-        <td class="amount-cell" data-label="${t.amount}" data-label-i18n="amount">0.00</td>
-        <td class="remove-cell" data-label="${t.remove}" data-label-i18n="remove"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="${t.remove}" title="${t.remove}">✕ <span class="remove-text" data-i18n="remove">${t.remove}</span></button></td>
+        <td data-label="${t.product}" data-label-i18n="product" data-short-label="${t.productShort}" data-short-label-i18n="productShort"><input type="text" name="product[]" placeholder="e.g. Tomato" enterkeyhint="next" required></td>
+        <td data-label="${t.qty}" data-label-i18n="qty" data-short-label="${t.qtyShort}" data-short-label-i18n="qtyShort"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
+        <td data-label="${t.rate}" data-label-i18n="rate" data-short-label="${t.rateShort}" data-short-label-i18n="rateShort"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
+        <td class="amount-cell" data-label="${t.amount}" data-label-i18n="amount" data-short-label="${t.amountShort}" data-short-label-i18n="amountShort">0.00</td>
+        <td class="remove-cell" data-label="${t.remove}" data-label-i18n="remove" data-short-label="${t.removeShort}" data-short-label-i18n="removeShort"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="${t.remove}" title="${t.remove}">✕ <span class="remove-text" data-i18n="remove">${t.remove}</span></button></td>
     `;
     tableBody.appendChild(row);
     row.querySelector("input").focus();
