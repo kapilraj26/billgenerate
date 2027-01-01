@@ -169,6 +169,29 @@ const tableBody = document.querySelector("#items tbody");
 
 let searchTimer = null;
 let searchController = null;
+let suggestionController = null;
+let customerCache = null;
+
+async function loadCustomerCache() {
+    try {
+        const res = await fetch("/api/customers");
+        if (!res.ok) return;
+        customerCache = await res.json();
+    } catch (err) {
+        console.error(err);
+    }
+}
+loadCustomerCache();
+
+function renderSuggestions(rows) {
+    suggestions.innerHTML = "";
+    rows.forEach(row => {
+        const option = document.createElement("option");
+        option.value = row.name;
+        option.label = row.balance > 0 ? `Balance: ₹ ${fmt(row.balance)}` : "No pending";
+        suggestions.appendChild(option);
+    });
+}
 
 function addRow() {
     const t = I18N[currentLang];
@@ -242,21 +265,28 @@ customerInput.addEventListener("input", function () {
     if (!value) return;
 
     searchTimer = setTimeout(async () => {
+        const term = value.toLowerCase();
+        if (customerCache) {
+            const matches = customerCache
+                .filter(row => (row.name || "").toLowerCase().includes(term))
+                .slice(0, 10);
+            renderSuggestions(matches);
+            return;
+        }
+        if (suggestionController) suggestionController.abort();
+        suggestionController = new AbortController();
         try {
-            const res = await fetch("/api/customers?q=" + encodeURIComponent(value));
+            const res = await fetch(
+                "/api/customers?q=" + encodeURIComponent(value),
+                { signal: suggestionController.signal }
+            );
             if (!res.ok) return;
             const rows = await res.json();
-            suggestions.innerHTML = "";
-            rows.forEach(row => {
-                const option = document.createElement("option");
-                option.value = row.name;
-                option.label = row.balance > 0 ? `Balance: ₹ ${fmt(row.balance)}` : "No pending";
-                suggestions.appendChild(option);
-            });
+            renderSuggestions(rows);
         } catch (err) {
-            console.error(err);
+            if (err.name !== "AbortError") console.error(err);
         }
-    }, 200);
+    }, 150);
 });
 
 async function lookupCustomer() {
