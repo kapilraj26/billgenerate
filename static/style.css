@@ -596,7 +596,7 @@ body.share-modal-open { overflow: hidden; }
     color: #111;
 }
 
-.invoice * { font-size: 17px; }
+.invoice * { font-size: 14px; }
 
 .invoice-header {
     text-align: center;
@@ -744,7 +744,7 @@ body.share-modal-open { overflow: hidden; }
     .nav { width: 100%; justify-content: space-between; }
     .nav a { padding: 7px 10px; font-size: 13px; }
     .invoice { padding: 14px; }
-    .invoice * { font-size: 17px !important; }
+    .invoice * { font-size: 14px !important; }
     .summary-table { width: 100%; }
     .product-table th,
     .product-table td { padding: 7px 4px; }
