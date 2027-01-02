@@ -186,7 +186,6 @@ h2 {
 
 .grid { display: grid; gap: 16px; }
 .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid.bill-meta { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
 
 .field label {
     display: block;
@@ -669,9 +668,6 @@ body.share-modal-open { overflow: hidden; }
     margin-top: 18px;
 }
 
-.bill-totals { margin-top: 20px; }
-.bill-totals .totals { width: 100%; max-width: 420px; }
-
 .summary-table {
     width: 54%;
     border-collapse: collapse;
@@ -728,16 +724,12 @@ body.share-modal-open { overflow: hidden; }
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .secondary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .summary-grid { grid-template-columns: 1fr; }
-    .grid.bill-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid.bill-meta .field:first-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {
     .page { padding: 16px 12px 36px; }
     .card { padding: 16px; }
     .grid.two { grid-template-columns: 1fr; }
-    .grid.bill-meta { grid-template-columns: 1fr; }
-    .grid.bill-meta .field:first-child { grid-column: auto; }
     .cards,
     .secondary-cards { grid-template-columns: 1fr; }
     .topbar-inner { padding: 10px 12px; }
