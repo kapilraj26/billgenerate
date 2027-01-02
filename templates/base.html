@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Billing{% endblock %} · {{ shop_tamil }}</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='amman.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='amman.png', v=asset_version) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_version) }}">
 </head>
 <body>
@@ -12,7 +12,7 @@
 <header class="topbar">
     <div class="topbar-inner">
         <a class="brand" href="{{ url_for('index') }}">
-            <span class="brand-mark"><img src="{{ url_for('static', filename='amman.png') }}" alt="Amman"></span>
+            <span class="brand-mark"><img src="{{ url_for('static', filename='amman.png', v=asset_version) }}" alt="Amman"></span>
             <span>
                 <strong>{{ shop_tamil }}</strong>
                 <small>{{ shop_name }} · {{ shop_phone }}</small>
