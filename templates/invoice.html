@@ -71,10 +71,10 @@
 </div>
 
 <div class="invoice-actions no-print">
+    <a class="btn secondary" href="{{ url_for('index') }}">➕ New Bill</a>
     <button type="button" class="btn primary" id="shareBtn" onclick="shareInvoice()">📤 Share Invoice</button>
     <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
     <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
-    <a class="btn ghost" href="{{ url_for('index') }}">New Bill</a>
 </div>
 <p class="chrome-share-hint no-print" id="chromeShareHint" hidden>
     Chrome-ல open ஆயிடுச்சு ✅ இப்போ <strong>📤 Share Invoice</strong> tap பண்ணுங்க.
