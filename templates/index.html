@@ -30,13 +30,8 @@
         </div>
 
         <div class="field">
-            <label for="pendingDisplay" data-i18n="pending">Previous Balance</label>
-            <input type="number"
-                   id="pendingDisplay"
-                   value="0.00"
-                   readonly
-                   class="ro-field">
-            <input type="hidden" id="pending" name="pending" value="0">
+            <label for="received" data-i18n="received">Cash Received</label>
+            <input type="number" step="0.01" min="0" id="received" name="received" value="0" inputmode="decimal" enterkeyhint="done">
         </div>
     </div>
 
@@ -70,8 +65,13 @@
 
     <div class="summary-grid">
         <div class="field">
-            <label for="received" data-i18n="received">Cash Received</label>
-            <input type="number" step="0.01" min="0" id="received" name="received" value="0" inputmode="decimal" enterkeyhint="done">
+            <label for="pendingDisplay" data-i18n="pending">Previous Balance</label>
+            <input type="number"
+                   id="pendingDisplay"
+                   value="0.00"
+                   readonly
+                   class="ro-field">
+            <input type="hidden" id="pending" name="pending" value="0">
         </div>
 
         <div class="totals">

@@ -556,7 +556,7 @@ def customers():
                 SELECT id, customer_name, phone, pending_balance
                 FROM customers
                 WHERE customer_name LIKE %s
-                ORDER BY pending_balance DESC, customer_name ASC
+                ORDER BY pending_balance ASC, customer_name ASC
                 LIMIT 300
                 """,
                 (like,),
@@ -566,7 +566,7 @@ def customers():
                 """
                 SELECT id, customer_name, phone, pending_balance
                 FROM customers
-                ORDER BY pending_balance DESC, customer_name ASC
+                ORDER BY pending_balance ASC, customer_name ASC
                 LIMIT 300
                 """
             )
