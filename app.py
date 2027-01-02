@@ -487,6 +487,36 @@ def dashboard():
         )
         overall = cursor.fetchone()
 
+        # All-time sales/cash counters start from 0 after the baseline bill and
+        # only increase as new bills are added.
+        cursor.execute(
+            "SELECT setting_value FROM app_settings WHERE setting_key = 'all_time_start_bill_id'"
+        )
+        setting = cursor.fetchone()
+        if setting:
+            start_bill_id = int(setting["setting_value"])
+        else:
+            cursor.execute("SELECT COALESCE(MAX(id), 0) AS max_id FROM bills")
+            start_bill_id = int(cursor.fetchone()["max_id"])
+            cursor.execute(
+                "INSERT IGNORE INTO app_settings (setting_key, setting_value) VALUES ('all_time_start_bill_id', %s)",
+                (str(start_bill_id),),
+            )
+
+        cursor.execute(
+            """
+            SELECT
+                COALESCE(SUM(grand_total), 0) AS sales,
+                COALESCE(SUM(received), 0) AS received
+            FROM bills
+            WHERE id > %s
+            """,
+            (start_bill_id,),
+        )
+        new_totals = cursor.fetchone()
+        overall["sales"] = new_totals["sales"]
+        overall["received"] = new_totals["received"]
+
         cursor.execute(
             """
             SELECT
