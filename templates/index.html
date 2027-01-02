@@ -37,7 +37,6 @@
 
     <div class="section-head">
         <h2 data-i18n="products">Product Details</h2>
-        <button type="button" class="btn secondary small" onclick="addRow()">+ <span data-i18n="add">Add Product</span></button>
     </div>
 
     <div class="table-wrap">
@@ -47,7 +46,6 @@
                     <th data-i18n="product">Product</th>
                     <th data-i18n="qty">Quantity</th>
                     <th data-i18n="rate">Rate (₹)</th>
-                    <th data-i18n="amount">Amount</th>
                     <th data-i18n="remove">Remove</th>
                 </tr>
             </thead>
@@ -56,11 +54,14 @@
                     <td data-label="Product" data-label-i18n="product" data-short-label="Product" data-short-label-i18n="productShort"><input type="text" name="product[]" placeholder="e.g. Tomato" enterkeyhint="next" required></td>
                     <td data-label="Quantity" data-label-i18n="qty" data-short-label="Qty" data-short-label-i18n="qtyShort"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
                     <td data-label="Rate (₹)" data-label-i18n="rate" data-short-label="Rate (₹)" data-short-label-i18n="rateShort"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
-                    <td class="amount-cell" data-label="Amount" data-label-i18n="amount" data-short-label="Amount" data-short-label-i18n="amountShort">0.00</td>
                     <td class="remove-cell" data-label="Remove" data-label-i18n="remove" data-short-label="Remove" data-short-label-i18n="removeShort"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="Remove product" title="Remove">✕ <span class="remove-text" data-i18n="remove">Remove</span></button></td>
                 </tr>
             </tbody>
         </table>
+    </div>
+
+    <div class="add-product-row">
+        <button type="button" class="btn secondary small" onclick="addRow()">+ <span data-i18n="add">Add Product</span></button>
     </div>
 
     <div class="summary-grid">
@@ -96,7 +97,6 @@
 
     <div class="actions">
         <button type="submit" class="btn primary">Generate Bill</button>
-        <a href="{{ url_for('history') }}" class="btn ghost">View History</a>
     </div>
 </form>
 {% endblock %}
@@ -200,7 +200,6 @@ function addRow() {
         <td data-label="${t.product}" data-label-i18n="product" data-short-label="${t.productShort}" data-short-label-i18n="productShort"><input type="text" name="product[]" placeholder="e.g. Tomato" enterkeyhint="next" required></td>
         <td data-label="${t.qty}" data-label-i18n="qty" data-short-label="${t.qtyShort}" data-short-label-i18n="qtyShort"><input type="number" step="0.01" min="0" name="qty[]" class="qty" inputmode="decimal" enterkeyhint="next" required></td>
         <td data-label="${t.rate}" data-label-i18n="rate" data-short-label="${t.rateShort}" data-short-label-i18n="rateShort"><input type="number" step="0.01" min="0" name="rate[]" class="rate" inputmode="decimal" enterkeyhint="next" required></td>
-        <td class="amount-cell" data-label="${t.amount}" data-label-i18n="amount" data-short-label="${t.amountShort}" data-short-label-i18n="amountShort">0.00</td>
         <td class="remove-cell" data-label="${t.remove}" data-label-i18n="remove" data-short-label="${t.removeShort}" data-short-label-i18n="removeShort"><button type="button" class="btn danger small" onclick="removeRow(this)" aria-label="${t.remove}" title="${t.remove}">✕ <span class="remove-text" data-i18n="remove">${t.remove}</span></button></td>
     `;
     tableBody.appendChild(row);
@@ -227,10 +226,7 @@ function fmt(n) {
 function recalculate() {
     let total = 0;
     tableBody.querySelectorAll("tr").forEach(row => {
-        const amount = rowAmount(row);
-        total += amount;
-        const cell = row.querySelector(".amount-cell");
-        if (cell) cell.textContent = fmt(amount);
+        total += rowAmount(row);
     });
 
     const pending = parseFloat(pendingInput.value || 0) || 0;

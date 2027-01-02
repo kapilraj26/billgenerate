@@ -21,7 +21,6 @@
 
         <nav class="nav">
             <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">New Bill</a>
-            <a href="{{ url_for('history') }}" class="{{ 'active' if request.endpoint == 'history' else '' }}">History</a>
             <a href="{{ url_for('customers') }}" class="{{ 'active' if request.endpoint == 'customers' else '' }}">Customers</a>
             <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
         </nav>

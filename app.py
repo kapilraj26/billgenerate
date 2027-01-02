@@ -413,7 +413,7 @@ def view_bill(bill_no):
     bill = load_bill(bill_no)
     if not bill:
         flash("Bill not found.", "error")
-        return redirect(url_for("history"))
+        return redirect(url_for("dashboard"))
     return render_template("invoice.html", bill=bill, **bill)
 
 
@@ -439,7 +439,7 @@ def bill_pdf(bill_no):
     bill = load_bill(bill_no)
     if not bill:
         flash("Bill not found.", "error")
-        return redirect(url_for("history"))
+        return redirect(url_for("dashboard"))
     pdf_bytes = build_invoice_pdf(bill)
     return send_file(
         BytesIO(pdf_bytes),
@@ -455,45 +455,7 @@ def bill_pdf(bill_no):
 
 @app.route("/history")
 def history():
-    query = request.args.get("q", "").strip()
-    with db_cursor() as (conn, cursor):
-        if query:
-            like = f"%{query}%"
-            cursor.execute(
-                """
-                SELECT
-                    bills.bill_no,
-                    customers.customer_name,
-                    bills.bill_date,
-                    bills.grand_total,
-                    bills.balance
-                FROM bills
-                JOIN customers ON bills.customer_id = customers.id
-                WHERE customers.customer_name LIKE %s
-                   OR bills.bill_no LIKE %s
-                ORDER BY bills.id DESC
-                LIMIT 300
-                """,
-                (like, like),
-            )
-        else:
-            cursor.execute(
-                """
-                SELECT
-                    bills.bill_no,
-                    customers.customer_name,
-                    bills.bill_date,
-                    bills.grand_total,
-                    bills.balance
-                FROM bills
-                JOIN customers ON bills.customer_id = customers.id
-                ORDER BY bills.id DESC
-                LIMIT 300
-                """
-            )
-        bills = cursor.fetchall()
-
-    return render_template("history.html", bills=bills, query=query)
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/dashboard")
@@ -532,8 +494,7 @@ def dashboard():
                 phone,
                 pending_balance
             FROM customers
-            WHERE pending_balance > 0
-            ORDER BY pending_balance DESC
+            ORDER BY pending_balance ASC, customer_name ASC
             LIMIT 10
             """
         )

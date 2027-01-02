@@ -5,9 +5,14 @@
 {% block content %}
 <div class="invoice" id="invoice">
     <div class="invoice-header">
-        <div class="inv-title">{{ shop_tamil }}</div>
-        <div class="inv-shop">{{ shop_name }}</div>
-        <div class="inv-phone">{{ shop_phone }}</div>
+        <div class="inv-brand">
+            <img class="inv-logo" src="{{ url_for('static', filename='amman.png', v=asset_version) }}" alt="Shop logo">
+            <div class="inv-shop-block">
+                <div class="inv-title">{{ shop_tamil }}</div>
+                <div class="inv-shop">{{ shop_name }}</div>
+                <div class="inv-phone">{{ shop_phone }}</div>
+            </div>
+        </div>
         <div class="inv-date"><strong>Date :</strong> {{ bill.bill_date }}</div>
     </div>
 
@@ -41,7 +46,7 @@
             {% endfor %}
             <tr class="total-row">
                 <td colspan="2" class="total-quantity">Total Quantity : {{ bill.total_qty|money }}</td>
-                <td colspan="2" class="grand-total">Grand Total : ₹ {{ bill.grand_total|money }}</td>
+                <td colspan="2" class="grand-total">Total : ₹ {{ bill.grand_total|money }}</td>
             </tr>
         </tbody>
     </table>
@@ -73,7 +78,6 @@
 <div class="invoice-actions no-print">
     <a class="btn secondary" href="{{ url_for('index') }}">➕ New Bill</a>
     <button type="button" class="btn primary" id="shareBtn" onclick="shareInvoice()">📤 Share Invoice</button>
-    <a class="btn ghost" href="{{ url_for('history') }}">Bill History</a>
     <a class="btn ghost" href="{{ url_for('dashboard') }}">Dashboard</a>
 </div>
 <p class="chrome-share-hint no-print" id="chromeShareHint" hidden>

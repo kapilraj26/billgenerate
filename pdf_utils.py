@@ -12,6 +12,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    Image as PDFImage,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -20,6 +21,7 @@ from reportlab.platypus import (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+LOGO_PATH = os.path.join(BASE_DIR, "static", "amman.png")
 FONT_DIR = os.path.join(BASE_DIR, "fonts")
 TAMIL_REGULAR = os.path.join(FONT_DIR, "NotoSansTamil-Regular.ttf")
 TAMIL_BOLD = os.path.join(FONT_DIR, "NotoSansTamil-Bold.ttf")
@@ -59,7 +61,7 @@ def build_invoice_pdf(bill):
         fontName=FONT_BOLD,
         fontSize=18,
         leading=22,
-        alignment=TA_CENTER,
+        alignment=TA_LEFT,
         textColor=PURPLE,
         spaceAfter=2,
     )
@@ -68,7 +70,7 @@ def build_invoice_pdf(bill):
         fontName=FONT_BOLD,
         fontSize=11,
         leading=14,
-        alignment=TA_CENTER,
+        alignment=TA_LEFT,
         textColor=colors.red,
     )
     phone_style = ParagraphStyle(
@@ -76,7 +78,7 @@ def build_invoice_pdf(bill):
         fontName=FONT_BOLD,
         fontSize=11,
         leading=14,
-        alignment=TA_CENTER,
+        alignment=TA_LEFT,
         textColor=PURPLE,
     )
     normal_style = ParagraphStyle(
@@ -199,12 +201,30 @@ def build_invoice_pdf(bill):
     elements.append(top_table)
     elements.append(Spacer(1, 3))
 
-    # Shop header
-    elements.append(
-        Paragraph(escape(str(bill.get("shop_tamil", "ஸ்ரீ கருப்பையா துணை"))), title_style)
-    )
-    elements.append(Paragraph(escape(str(bill.get("shop_name", "G.மனோகரன்"))), shop_style))
-    elements.append(Paragraph(escape(str(bill.get("shop_phone", "9094415150"))), phone_style))
+    # Shop header (logo beside shop name and phone)
+    shop_text = [
+        Paragraph(escape(str(bill.get("shop_tamil", "ஸ்ரீ கருப்பையா துணை"))), title_style),
+        Paragraph(escape(str(bill.get("shop_name", "G.மனோகரன்"))), shop_style),
+        Paragraph(escape(str(bill.get("shop_phone", "9094415150"))), phone_style),
+    ]
+    if os.path.exists(LOGO_PATH):
+        logo = PDFImage(LOGO_PATH, width=20 * mm, height=20 * mm)
+        shop_header = Table([[logo, shop_text]], colWidths=[24 * mm, 156 * mm])
+        shop_header.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("ALIGN", (0, 0), (0, 0), "CENTER"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
+        elements.append(shop_header)
+    else:
+        elements.extend(shop_text)
     elements.append(Spacer(1, 7))
 
     # Customer details
